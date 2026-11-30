@@ -3,10 +3,10 @@ module github.com/Evref-BL/pharo-image-fs-daemon
 go 1.26
 
 require (
-	github.com/go-git/go-billy/v5 v5.6.0
+	github.com/go-git/go-billy/v5 v5.9.0
 	github.com/hanwen/go-fuse/v2 v2.12.1
 	github.com/willscott/go-nfs v0.0.4
-	golang.org/x/sys v0.28.0
+	golang.org/x/sys v0.43.0
 )
 
 require (
