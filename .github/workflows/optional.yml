@@ -1,0 +1,45 @@
+name: Optional CI
+
+# The jobs no merge waits for: macOS, whose runners are often never given.
+# They run on the same changes as CI and show on the pull request, but a
+# failure fails neither this run nor a merge, and a runner that never comes
+# holds up nothing.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  macos:
+    name: macOS (NFS)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    continue-on-error: true
+    runs-on: macos-26
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # The mount test runs only on machines that can be thrown away: it
+      # drives the kernel's NFS client, which once panicked a Mac running it.
+      - name: Test
+        env:
+          PIFS_MOUNT_TEST: "1"
+        run: go test -count=1 -v ./...
+
+      # The Linux adapter's tests drive go-fuse without mounting, anywhere.
+      - name: Test the Linux adapter
+        run: go test -count=1 -tags fusetest ./pkg/mount
