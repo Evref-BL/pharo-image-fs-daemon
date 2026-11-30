@@ -1,5 +1,7 @@
 # pharo-image-fs-daemon
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Evref-BL/pharo-image-fs-daemon/badge)](https://scorecard.dev/viewer/?uri=github.com/Evref-BL/pharo-image-fs-daemon)
+
 `pharo-image-fs-daemon` mounts a live Pharo image projection as a local
 filesystem.
 
@@ -46,6 +48,14 @@ git push origin v0.2.1
 
 The Pharo package uses the same version number to locate the matching daemon
 release asset.
+
+Each release signs the build provenance of its zips, and publishes the
+attestation beside them as `pharo-image-fs-daemon.sigstore.json`. Check a
+downloaded zip with:
+
+```sh
+gh attestation verify pharo-image-fs-daemon-linux-amd64.zip -R Evref-BL/pharo-image-fs-daemon
+```
 
 ## Run
 
