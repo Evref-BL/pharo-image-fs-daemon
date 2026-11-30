@@ -12,21 +12,25 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     name: Build and publish
     runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: ${{ inputs.tag || github.ref }}
 
       - name: Set up Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version-file: go.mod
           cache: false
@@ -48,8 +52,23 @@ jobs:
             (cd "build/$asset" && sha256sum pharo-image-fs > pharo-image-fs.sha256 && zip "../$asset.zip" pharo-image-fs pharo-image-fs.sha256 LICENSE THIRD_PARTY_LICENSES)
           done
 
+      # Signed build provenance for each zip, recorded with GitHub
+      # (`gh attestation verify`) and shipped beside the zips.
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: build/*.zip
+
+      - name: Ship the attestation
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" build/pharo-image-fs-daemon.sigstore.json
+
       - name: Publish release assets
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: build/*.zip
+          files: |
+            build/*.zip
+            build/*.sigstore.json
